@@ -1,192 +1,120 @@
-# 🎓 Clever District SSO Explorer
+# Print Center
 
-A comprehensive web application that demonstrates Clever's District SSO integration, allowing you to explore the rich data available through Clever's OAuth 2.0 authentication flow.
+Print Center is a multi-tenant print request management platform for K-12 districts. It pairs Clever District SSO authentication with a queue-driven workflow that helps teachers submit jobs, central print staff fulfill them, and administrators monitor throughput across districts.
 
-## 🌟 Features
+## What You Can Do Today
 
-- **Complete OAuth 2.0 Flow**: Secure authentication with Clever's District SSO
-- **Rich Data Display**: Visualizes user profiles, district information, and contact details
-- **Security First**: Rate limiting, helmet middleware, and proper token handling
-- **Responsive Design**: Clean, modern interface that works on all devices
-- **Real-time Data**: Live API responses from Clever's platform
+- **Authenticate with Clever SSO** to fetch live user, profile, and district metadata for bootstrapping accounts.
+- **Inspect the raw Clever payload** in a friendly dashboard that highlights teacher, staff, and admin-relevant fields.
+- **Store user personas** extracted from Clever roles for downstream authorization logic (`services/role-mapping.js`).
+- **Run the database layer** with Sequelize models for users, districts, and persona assignments (see `models/index.js`).
+- **Follow the architecture plans** in `docs/` to extend into a full request submission and fulfillment system.
 
-## 📊 Data Available
+## Architecture Snapshot
 
-### User Information
-- Clever User ID and profile details
-- First/Last name and email address
-- Account creation and modification dates
-- User roles (district_admin, etc.)
-- Associated district information
+| Layer | Purpose | Status |
+| --- | --- | --- |
+| Express app (`server.js`) | Handles Clever OAuth flow, serves the SPA shell, and will evolve into modular routers. | Implemented for OAuth; extensions in progress |
+| Service layer | Auth, user, request, status, delivery, and file services for business rules. | Planned (`docs/backend-architecture.md`) |
+| Data access | Sequelize models for core entities plus tenant-aware repositories. | Core models present; request models upcoming |
+| Front-end (`public/index.html`) | Displays Clever session data and will host the Print Center UI. | Demo dashboard available |
+| Background workers | Queue processor for heavy tasks like PDF parsing or batch updates. | Future phase |
 
-### District Details
-- District Clever ID and name
-- Portal URL and SIS type
-- Geographic location (state)
-- Launch date and last sync information
-- Available login methods
-- District contact information
-
-## 🚀 Quick Start
+## Getting Started
 
 ### Prerequisites
-- Node.js (v14 or higher)
-- A Clever developer account
-- Registered Clever OAuth application
+
+- Node.js 18+
+- npm 9+
+- Clever developer account with an OAuth application configured for District SSO
+- Optional: Postgres database (SQLite is the default for local development)
 
 ### Installation
 
-1. **Clone the repository**
-   ```bash
-   git clone <your-repo-url>
-   cd clever-print-app
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Configure environment variables**
-   ```bash
-   cp .env.example .env
-   ```
-   
-   Edit `.env` with your Clever OAuth credentials:
-   ```env
-   CLEVER_CLIENT_ID=your_clever_client_id_here
-   CLEVER_CLIENT_SECRET=your_clever_client_secret_here
-   CLEVER_REDIRECT_URI=http://localhost:3000/auth/clever/callback
-   PORT=3000
-   NODE_ENV=development
-   ```
-
-4. **Start the application**
-   ```bash
-   # Development mode (with auto-restart)
-   npm run dev
-   
-   # Production mode
-   npm start
-   ```
-
-5. **Open your browser**
-   Navigate to `http://localhost:3000`
-
-## 🔧 Clever OAuth Setup
-
-### 1. Create a Clever Developer Account
-- Visit [Clever's Developer Portal](https://dev.clever.com/)
-- Sign up or log in to your account
-
-### 2. Register Your Application
-- Create a new application in the developer dashboard
-- Set the **Redirect URI** to: `http://localhost:3000/auth/clever/callback`
-- Note your **Client ID** and **Client Secret**
-
-### 3. Configure Scopes
-Ensure your Clever app has these scopes enabled:
-- `read:user_id` - Basic user identification
-- `read:districts` - District information access
-- `read:schools` - School data (if needed)
-- `read:teachers` - Teacher information (if applicable)
-- `read:students` - Student data (if applicable)
-
-## 📁 Project Structure
-
-```
-clever-print-app/
-├── public/
-│   └── index.html          # Frontend application
-├── server.js               # Express server with OAuth flow
-├── package.json            # Dependencies and scripts
-├── .env.example           # Environment template
-├── .gitignore             # Git ignore rules
-└── README.md              # This file
+```bash
+npm install
 ```
 
-## 🔐 Security Features
+### Configuration
 
-- **Rate Limiting**: Prevents brute force attacks on auth endpoints
-- **Helmet Middleware**: Adds security headers to all responses
-- **Environment Variables**: Sensitive data stored securely
-- **Input Validation**: Validates OAuth codes and API responses
-- **Token Truncation**: Access tokens are truncated in client display
-- **CORS Protection**: Configured for secure cross-origin requests
+Create a `.env` file from the sample:
 
-## 🛠️ API Endpoints
-
-### Authentication
-- `GET /auth/clever` - Initiates OAuth flow with Clever
-- `GET /auth/clever/callback` - Handles OAuth callback and token exchange
-
-### Static Assets
-- `GET /` - Serves the main application interface
-- `GET /public/*` - Static file serving (CSS, JS, images)
-
-## 🔍 How It Works
-
-1. **User clicks "Login with Clever"** → Redirects to Clever's OAuth server
-2. **User authenticates with Clever** → Clever redirects back with authorization code
-3. **Server exchanges code for access token** → Makes secure server-to-server request
-4. **Server fetches user data** → Parallel API calls to get user, profile, and district info
-5. **Data displayed in browser** → Rich, formatted display of all available information
-
-## 🐛 Troubleshooting
-
-### Common Issues
-
-**"Missing required environment variables"**
-- Ensure all variables in `.env.example` are set in your `.env` file
-- Check that variable names match exactly (case-sensitive)
-
-**"Invalid authorization code"**
-- Verify your `CLEVER_REDIRECT_URI` matches exactly in both `.env` and Clever dashboard
-- Ensure your Clever app is properly configured and active
-
-**"Authentication failed"**
-- Check your `CLEVER_CLIENT_ID` and `CLEVER_CLIENT_SECRET`
-- Verify your Clever app has the required scopes enabled
-- Check the server logs for detailed error information
-
-### Debug Mode
-Enable detailed logging by setting:
-```env
-NODE_ENV=development
+```bash
+cp .env.example .env
 ```
 
-## 📝 Development
+Populate the following variables:
 
-### Available Scripts
-- `npm start` - Run in production mode
-- `npm run dev` - Run with nodemon for development
-- `npm test` - Run tests (placeholder)
+- `CLEVER_CLIENT_ID` and `CLEVER_CLIENT_SECRET` from the Clever developer portal
+- `CLEVER_REDIRECT_URI` matching your Clever app (defaults to `http://localhost:3000/auth/clever/callback`)
+- `PORT` for the Express server (defaults to `3000`)
+- Database settings:
+  - Use the provided SQLite defaults for local development
+  - Set `DATABASE_URL` and `DB_DIALECT=postgres` for Fly.io or other production deployments
+  - Toggle `DB_SSL` and `DB_SSL_REJECT_UNAUTHORIZED` if your Postgres provider requires SSL
 
-### Adding Features
-The application is designed to be easily extensible:
-- Add new data sections in [`public/index.html`](public/index.html)
-- Extend API calls in the [`fetchCleverUserData()`](server.js:146) function
-- Add new routes in [`server.js`](server.js) for additional functionality
+### Run the App
 
-## 📄 License
+```bash
+# Development (auto-reload)
+npm run dev
 
-This project is licensed under the ISC License - see the package.json file for details.
+# Production-style
+npm start
+```
 
-## 🤝 Contributing
+Visit `http://localhost:3000` and initiate Clever login. After authenticating, the dashboard shows the data returned from Clever and persists it to `localStorage` for inspection.
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+## Database Notes
 
-## 📞 Support
+- Sequelize automatically creates the SQLite database at `.data/print-center.sqlite` when run locally.
+- `models/index.js` defines `User`, `District`, and `DistrictUser` join records, enabling multi-district persona coverage.
+- Call `require('./models').sync()` during initialization (or use migrations when they are added) to materialize tables.
+- Planned tables for print requests, status history, and delivery preferences are described in `docs/data-persistence.md`.
 
-For issues related to:
-- **This application**: Open a GitHub issue
-- **Clever API**: Check [Clever's documentation](https://dev.clever.com/docs)
-- **OAuth flow**: Review the [OAuth 2.0 specification](https://oauth.net/2/)
+## Planned Capabilities
 
----
+Upcoming milestones guided by the architecture docs:
 
-Built with ❤️ for exploring Clever's powerful District SSO capabilities.
+1. Extract OAuth handling into `AuthService` and issue secure sessions.
+2. Add API routers for teacher, staff, and admin personas with role-aware middleware.
+3. Implement print request submission with PDF upload, validation, and status lifecycle enforcement.
+4. Build staff queue dashboards and delivery workflows.
+5. Introduce analytics endpoints and background workers for heavy processing.
+
+## Development Workflow
+
+- Lint: `npm run lint`
+- Tests (placeholder): `npm test`
+- Coverage report: `npm run test:coverage`
+- Audit dependencies: `npm run audit`
+
+## Reference Documentation
+
+- `docs/backend-architecture.md` – service layering, routes, and sequencing
+- `docs/cross-cutting-concerns.md` – security, logging, and compliance considerations
+- `docs/data-persistence.md` – entity model and table breakdown
+- `docs/personas-tenancy.md` – Clever role mapping and multi-district tenancy controls
+- `docs/ui-ux-flows.md` – planned journeys for teachers, staff, and admins
+- `docs/fly-infrastructure.md` – deployment expectations for Fly.io
+
+## Troubleshooting
+
+| Issue | What to Check |
+| --- | --- |
+| "Missing required environment variables" | Verify `.env` values for Clever credentials and database settings |
+| OAuth callback errors | Ensure Clever app redirect URI matches `CLEVER_REDIRECT_URI` exactly |
+| Login succeeds but no data shows | Inspect browser console for `localStorage` access issues or parse errors |
+| SQLite file not created | Confirm the process has write access to `.data/` and the `SQLITE_STORAGE_PATH` directory exists |
+| Postgres connection failures | Set `DATABASE_URL`, enable `DB_SSL` when required, and confirm credentials |
+
+## Contributing
+
+1. Fork the repository.
+2. Create a feature branch: `git checkout -b feature/my-update`.
+3. Run linting/tests locally.
+4. Commit with clear messages and open a pull request.
+
+## License
+
+ISC License. See `package.json` for details.
